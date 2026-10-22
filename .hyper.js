@@ -154,10 +154,12 @@ module.exports = {
   // in development, you can create a directory under
   // `~/.hyper_plugins/local/` and include it here
   // to load it and avoid it being `npm install`ed
-  localPlugins: [],
+  localPlugins: ['herdr-cmd-c'],
 
   keymaps: {
     // Example
     // 'window:devtools': 'cmd+alt+o',
+    // Frees Cmd+C for the herdr-cmd-c plugin, which still copies Hyper selections.
+    'editor:copy': 'command+shift+c',
   }
 };
