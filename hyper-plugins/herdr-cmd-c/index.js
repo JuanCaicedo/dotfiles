@@ -9,8 +9,12 @@
 // OSC 52: herdr hands copied text to the host terminal as an OSC 52 escape.
 // Hyper's xterm.js ignores OSC 52, so handle it here and write the text to the
 // system clipboard.
+//
+// Right-click: herdr's pane menu duplicates Hyper's, so right-clicks are kept
+// away from herdr.
 const SUPER_C = '\x1b[99;9u';
 const OSC_CLIPBOARD = 52;
+const RIGHT_BUTTON = 2;
 
 const isCmdC = (event) =>
   event.type === 'keydown' &&
@@ -65,6 +69,16 @@ exports.decorateTerm = (Term, { React }) =>
         if (text !== null) navigator.clipboard.writeText(text);
         return true;
       });
+
+      // Keep right-clicks from reaching xterm, so herdr never opens its pane
+      // menu. Hyper's own menu still opens: it listens for `contextmenu` on the
+      // window, which these listeners leave alone.
+      const swallowRightButton = (event) => {
+        if (event.button === RIGHT_BUTTON) event.stopImmediatePropagation();
+      };
+      for (const type of ['mousedown', 'mouseup']) {
+        xterm.element.addEventListener(type, swallowRightButton, true);
+      }
     }
 
     render() {
