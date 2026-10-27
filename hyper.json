@@ -1,0 +1,88 @@
+{
+  "$schema": "/Users/juan.caicedo/.config/Hyper/schema.json",
+  "config": {
+    "updateChannel": "canary",
+    "fontSize": 13,
+    "fontFamily": "\"Office Code Pro\", Menlo, \"DejaVu Sans Mono\", Consolas, \"Lucida Console\", monospace",
+    "fontWeight": "normal",
+    "fontWeightBold": "bold",
+    "lineHeight": 1,
+    "letterSpacing": 0,
+    "scrollback": 1000,
+    "cursorColor": "rgba(248,28,229,0.8)",
+    "cursorAccentColor": "#000",
+    "cursorShape": "BLOCK",
+    "cursorBlink": true,
+    "foregroundColor": "#fff",
+    "backgroundColor": "#000",
+    "selectionColor": "rgba(248,28,229,0.3)",
+    "borderColor": "#333",
+    "css": "\n      .hyper_main {\n        border-width: 0px;\n      }\n    ",
+    "termCSS": "",
+    "workingDirectory": "",
+    "showHamburgerMenu": "",
+    "showWindowControls": "",
+    "padding": "0 14px 12px",
+    "colors": {
+      "black": "#262721",
+      "red": "#dc322f",
+      "green": "#b5d839",
+      "yellow": "#e0d67a",
+      "blue": "#72c5d9",
+      "magenta": "#7d72c8",
+      "cyan": "#e05178",
+      "white": "#ffffff",
+      "lightBlack": "#262721",
+      "lightRed": "#dc322f",
+      "lightGreen": "#b5d839",
+      "lightYellow": "#e0d67a",
+      "lightBlue": "#72c5d9",
+      "lightMagenta": "#7d72c8",
+      "lightCyan": "#e05178",
+      "lightWhite": "#ffffff",
+      "limeGreen": "#32CD32",
+      "lightCoral": "#F08080"
+    },
+    "shell": "",
+    "shellArgs": [
+      "--login"
+    ],
+    "env": {},
+    "bell": false,
+    "bellSound": null,
+    "bellSoundURL": null,
+    "copyOnSelect": false,
+    "defaultSSHApp": true,
+    "quickEdit": false,
+    "macOptionSelectionMode": "vertical",
+    "webGLRenderer": false,
+    "webLinksActivationKey": "",
+    "disableLigatures": true,
+    "disableAutoUpdates": false,
+    "autoUpdatePlugins": true,
+    "preserveCWD": true,
+    "screenReaderMode": false,
+    "imageSupport": true,
+    "defaultProfile": "default",
+    "profiles": [
+      {
+        "name": "default",
+        "config": {}
+      }
+    ]
+  },
+  "plugins": [
+    "hyperterm-monokai",
+    "hyperminimal",
+    "hyper-hide-title",
+    "hyperlinks",
+    "hyper-search"
+  ],
+  "localPlugins": [
+    "migrated-hyper3-config",
+    "herdr-cmd-c"
+  ],
+  "keymaps": {
+    "editor:copy": "command+shift+c"
+  }
+}

@@ -1,21 +1,16 @@
-// Pass Cmd+C through to herdr so it copies herdr's mouse selection.
+// Make copying inside herdr land on the macOS clipboard (and so in Alfred's
+// clipboard history).
 //
-// Hyper's Copy menu item is moved off Cmd+C in .hyper.js, so the keypress
-// reaches the terminal. If Hyper itself has a selection (Shift+drag), copy that
-// like before. Otherwise send Cmd+C as a Kitty keyboard protocol sequence
-// (super+c), which herdr treats as a host-forwarded Cmd+C.
+// Cmd+C: Hyper's Copy menu item is moved off Cmd+C in hyper.json, so the
+// keypress reaches the terminal. If Hyper itself has a selection (Shift+drag),
+// copy that like before. Otherwise send Cmd+C as a Kitty keyboard protocol
+// sequence (super+c), which herdr treats as a host-forwarded Cmd+C.
+//
+// OSC 52: herdr hands copied text to the host terminal as an OSC 52 escape.
+// Hyper's xterm.js ignores OSC 52, so handle it here and write the text to the
+// system clipboard.
 const SUPER_C = '\x1b[99;9u';
-
-// TEMP debug log; remove once Cmd+C is confirmed working.
-const debug = (msg) => {
-  try {
-    require('fs').appendFileSync(
-      require('path').join(require('os').homedir(), '.hyper_plugins', 'herdr-cmd-c.log'),
-      `${new Date().toISOString()} ${typeof window === 'undefined' ? 'main' : 'renderer'} ${msg}\n`
-    );
-  } catch (_) {}
-};
-debug('plugin loaded');
+const OSC_CLIPBOARD = 52;
 
 const isCmdC = (event) =>
   event.type === 'keydown' &&
@@ -25,6 +20,19 @@ const isCmdC = (event) =>
   !event.shiftKey &&
   event.key === 'c';
 
+// OSC 52 payload is "<selection>;<base64 text>". A "?" payload is a clipboard
+// read request, which is not answered.
+const decodeOsc52 = (payload) => {
+  const base64 = payload.slice(payload.indexOf(';') + 1);
+  if (base64 === '?') return null;
+  try {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch (_) {
+    return null;
+  }
+};
+
 exports.decorateTerm = (Term, { React }) =>
   class extends React.Component {
     constructor(props) {
@@ -32,31 +40,31 @@ exports.decorateTerm = (Term, { React }) =>
       this.onDecorated = this.onDecorated.bind(this);
     }
 
-    // Hyper calls this before its componentDidMount creates the xterm instance
-    // and attaches `keyboardHandler` (xterm keeps only one handler). Wrapping
-    // the method here makes Hyper attach our version, and xterm is read lazily.
+    // Hyper calls this once the xterm instance exists and already has Hyper's
+    // keyboardHandler attached. xterm keeps only one custom key handler, so
+    // attaching ours replaces Hyper's, and ours delegates to it.
     onDecorated(term) {
       if (this.props.onDecorated) this.props.onDecorated(term);
-      debug(`onDecorated term=${!!term} xterm=${!!(term && term.term)}`);
-      if (!term) return;
+      if (!term || !term.term) return;
 
+      const xterm = term.term;
       const hyperHandler = term.keyboardHandler.bind(term);
-      term.keyboardHandler = (event) => {
-        if (event.type === 'keydown' && event.metaKey) {
-          debug(`cmd keydown key=${event.key} shift=${event.shiftKey} alt=${event.altKey} ctrl=${event.ctrlKey}`);
-        }
+      xterm.attachCustomKeyEventHandler((event) => {
         if (!isCmdC(event)) return hyperHandler(event);
 
-        const xterm = term.term;
         if (xterm.hasSelection()) {
-          debug('copying Hyper selection');
           navigator.clipboard.writeText(xterm.getSelection());
         } else {
-          debug(`sending super+c to uid=${this.props.uid}`);
           window.rpc.emit('data', { uid: this.props.uid, data: SUPER_C, escaped: false });
         }
         return false;
-      };
+      });
+
+      xterm.parser.registerOscHandler(OSC_CLIPBOARD, (payload) => {
+        const text = decodeOsc52(payload);
+        if (text !== null) navigator.clipboard.writeText(text);
+        return true;
+      });
     }
 
     render() {
