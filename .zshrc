@@ -247,6 +247,19 @@ export CODEX_HOME=/Users/juan.caicedo/code/vanna/vanna-connect/.codex
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
+# Start interactive Claude sessions with agent view off. Subcommands run unchanged:
+# --settings before a subcommand makes claude read the subcommand as a prompt.
+# Programs that run claude themselves (Switchboard) skip this and get agent view.
+claude() {
+  case "$1" in
+    agents|attach|auth|auto-mode|doctor|gateway|import|install|kill|logs|mcp|plugin|plugins|purge|respawn|rm|setup-token|stop|ultrareview|update|upgrade)
+      command claude "$@" ;;
+    *)
+      command claude --settings '{"disableAgentView":true,"permissions":{"ask":["Bash(git push*)"]}}' "$@" ;;
+  esac
+}
+
+# Goes through the claude function above, so it also starts with agent view off.
 alias claudep='claude --plugin-dir /Users/juan.caicedo/code/personal/compound-engineering-plugin/plugins/compound-engineering'
 
 export VISUAL="emacsclient -t".
