@@ -80,7 +80,8 @@
   ],
   "localPlugins": [
     "migrated-hyper3-config",
-    "herdr-cmd-c"
+    "herdr-cmd-c",
+    "osc8-links"
   ],
   "keymaps": {
     "editor:copy": "command+shift+c"
