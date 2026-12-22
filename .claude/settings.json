@@ -133,5 +133,6 @@
       }
     }
   },
-  "effortLevel": "medium"
+  "effortLevel": "medium",
+  "skipWorkflowUsageWarning": true
 }
