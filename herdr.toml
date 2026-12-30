@@ -1,0 +1,92 @@
+# herdr config, mapped to match .tmux.conf.local + oh-my-tmux bindings.
+# Linked to ~/.config/herdr/config.toml by install.sh.
+# Concept map: tmux window -> herdr tab, tmux session -> herdr workspace.
+# Reload after editing: prefix+r (same as tmux), or `herdr server reload-config`.
+
+onboarding = false
+
+[ui]
+# Mouse drag only highlights; Cmd+C (or Ctrl+C) copies the selection.
+copy_on_select = false
+
+[ui.sound]
+# No sounds when agents finish or need attention.
+enabled = false
+
+[terminal]
+# Splits follow the current pane's directory (tmux split-window -c "#{pane_current_path}").
+new_cwd = "follow"
+
+[keys]
+# tmux prefix is C-b with C-u as prefix2.
+prefix = ["ctrl+b", "ctrl+u"]
+
+# -- panes --------------------------------------------------------------------
+# tmux: % and _ split side by side; " and - split stacked.
+split_vertical = ["prefix+percent", "prefix+_", "prefix+v"]
+split_horizontal = ["prefix+double_quote", "prefix+minus"]
+
+focus_pane_left = ["prefix+h", "prefix+left"]
+focus_pane_down = ["prefix+j", "prefix+down"]
+focus_pane_up = ["prefix+k", "prefix+up"]
+focus_pane_right = "prefix+right"
+
+# tmux: H/J/K/L resize. herdr defaults these to swap, so swap moves to { } < >.
+resize_pane_left = ["prefix+shift+h", "prefix+alt+left", "prefix+ctrl+left"]
+resize_pane_down = ["prefix+shift+j", "prefix+alt+down", "prefix+ctrl+down"]
+resize_pane_up = ["prefix+shift+k", "prefix+alt+up", "prefix+ctrl+up"]
+resize_pane_right = ["prefix+alt+right", "prefix+ctrl+right"]
+# tmux R restores a saved layout, which herdr has no equivalent for.
+resize_mode = "prefix+shift+r"
+
+swap_pane_left = "prefix+{"
+swap_pane_right = "prefix+}"
+swap_pane_up = "prefix+<"
+swap_pane_down = "prefix+>"
+
+cycle_pane_next = ["prefix+o", "prefix+tab"]
+cycle_pane_previous = "prefix+shift+tab"
+last_pane = "prefix+semicolon"
+close_pane = "prefix+x"
+# oh-my-tmux: + maximizes the pane.
+zoom = ["prefix+z", "prefix+plus"]
+copy_mode = ["prefix+[", "prefix+enter"]
+
+# -- tabs (tmux windows) ------------------------------------------------------
+# prefix+c is the custom command below (new tab in ~/code, like tmux c).
+new_tab = "prefix+alt+c"
+next_tab = ["prefix+n", "prefix+ctrl+n", "prefix+ctrl+l"]
+previous_tab = ["prefix+p", "prefix+ctrl+p", "prefix+ctrl+h"]
+switch_tab = "prefix+1..9"
+rename_tab = ["prefix+comma", "prefix+shift+t"]
+close_tab = ["prefix+ampersand", "prefix+shift+x"]
+
+# -- workspaces (tmux sessions) -----------------------------------------------
+new_workspace = ["prefix+ctrl+c", "prefix+shift+n"]
+rename_workspace = ["prefix+$", "prefix+shift+w"]
+previous_workspace = "prefix+("
+next_workspace = "prefix+)"
+goto = ["prefix+g", "prefix+f", "prefix+ctrl+f"]
+
+# -- client -------------------------------------------------------------------
+detach = "prefix+d"
+reload_config = "prefix+r"
+# herdr's default prefix+o is taken by cycle_pane_next above.
+open_notification_target = "prefix+shift+o"
+
+# -- agents -------------------------------------------------------------------
+# Cycle through the agents in the agent panel. Unset in herdr by default.
+next_agent = "prefix+l"
+previous_agent = "prefix+shift+l"
+focus_agent = "prefix+alt+1..9"
+
+# tmux c: new window starting in ~/code.
+[[keys.command]]
+key = "prefix+c"
+type = "shell"
+command = "\"$HERDR_BIN_PATH\" tab create --workspace \"$HERDR_ACTIVE_WORKSPACE_ID\" --cwd \"$HOME/code\" --focus"
+description = "new tab in ~/code"
+
+[theme]
+name = "catppuccin"
+auto_switch = false

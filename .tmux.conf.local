@@ -254,6 +254,10 @@ setw -g status-position top
 # start with mouse mode enabled
 #set -g mouse on
 
+# Press 'c' to copy selection in copy mode (since Cmd+C can't reach tmux)
+bind-key -T copy-mode c send-keys -X copy-pipe-and-cancel
+bind-key -T copy-mode-vi c send-keys -X copy-pipe-and-cancel
+
 # force Vi mode
 #   really you should export VISUAL or EDITOR environment variable, see manual
 #set -g status-keys vi
@@ -286,6 +290,12 @@ set-hook -g after-select-window 'run-shell -b "~/.tmux/scripts/clear-status-pref
 # Pane switcher - show number overlays on all panes in current window
 bind w display-panes -d 0
 
+# Disable break-pane (prefix + !) to avoid accidental triggers
+unbind !
+
+# Disable next-layout (prefix + Space)
+unbind Space
+
 # Ensure both split bindings maintain current directory
 bind % split-window -h -c "#{pane_current_path}"
 bind '"' split-window -v -c "#{pane_current_path}"
@@ -293,3 +303,8 @@ bind '"' split-window -v -c "#{pane_current_path}"
 # --- Diagnostic: log tmux server/session events to help debug restarts ---
 set-hook -g session-created 'run-shell -b "echo \"$(date +\"%Y-%m-%d %H:%M:%S\") session-created: #{session_name} (server pid: #{pid})\" >> ~/.tmux-events.log"'
 set-hook -g session-closed 'run-shell -b "echo \"$(date +\"%Y-%m-%d %H:%M:%S\") session-closed: #{session_name}\" >> ~/.tmux-events.log"'
+
+# Undo pane arrangement -- auto-save layout on pane/window switch
+set-hook -ga after-select-pane 'run-shell -b "~/.tmux/scripts/save-pane-layout.sh"'
+set-hook -ga after-select-window 'run-shell -b "~/.tmux/scripts/save-pane-layout.sh"'
+bind u run-shell '~/.tmux/scripts/undo-pane-layout.sh'

@@ -57,7 +57,9 @@ create_symlink "$DOTFILES_DIR/.zshenv" "$HOME/.zshenv"
 create_symlink "$DOTFILES_DIR/.gitconfig" "$HOME/.gitconfig"
 create_symlink "$DOTFILES_DIR/.gitignore_global" "$HOME/.gitignore_global"
 create_symlink "$DOTFILES_DIR/.spacemacs" "$HOME/.spacemacs"
-create_symlink "$DOTFILES_DIR/.hyper.js" "$HOME/.hyper.js"
+create_symlink "$DOTFILES_DIR/hyper.json" "$HOME/.config/Hyper/hyper.json"
+create_symlink "$DOTFILES_DIR/hyper-plugins/herdr-cmd-c" "$HOME/.config/Hyper/plugins/local/herdr-cmd-c"
+create_symlink "$DOTFILES_DIR/hyper-plugins/osc8-links" "$HOME/.config/Hyper/plugins/local/osc8-links"
 create_symlink "$DOTFILES_DIR/.tmux.conf" "$HOME/.tmux.conf"
 create_symlink "$DOTFILES_DIR/.tmux.conf.local" "$HOME/.tmux.conf.local"
 
@@ -66,6 +68,12 @@ echo "=== Installing Karabiner config ==="
 echo ""
 
 create_symlink "$DOTFILES_DIR/karabiner.json" "$HOME/.config/karabiner/karabiner.json"
+
+echo ""
+echo "=== Installing herdr config ==="
+echo ""
+
+create_symlink "$DOTFILES_DIR/herdr.toml" "$HOME/.config/herdr/config.toml"
 
 echo ""
 echo "=== Installing oh-my-zsh theme ==="
